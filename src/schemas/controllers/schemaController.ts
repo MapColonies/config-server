@@ -29,17 +29,13 @@ export class SchemaController {
     return res.status(httpStatus.OK).json(schemasTree);
   };
 
-  public getSchemasIndex: TypedRequestHandler<'/schema/index', 'get'> = async (req, res, next) => {
-    try {
-      const indexData = await this.manager.getSchemaIndex();
+  public getSchemasIndex: TypedRequestHandler<'/schema/index', 'get'> = async (req, res) => {
+    const indexData = await this.manager.getSchemaIndex();
 
-      // Set cache headers
-      res.setHeader('Cache-Control', 'public, max-age=3600'); // 1 hour
+    // Set cache headers
+    res.setHeader('Cache-Control', 'public, max-age=3600'); // 1 hour
 
-      return res.status(httpStatus.OK).json(indexData);
-    } catch (error) {
-      next(error);
-    }
+    return res.status(httpStatus.OK).json(indexData);
   };
 
   public getFullSchema: TypedRequestHandler<'/schema/full', 'get'> = async (req, res, next) => {

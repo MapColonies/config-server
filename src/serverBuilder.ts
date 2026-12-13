@@ -1,5 +1,4 @@
 import express, { Router, static as expressStatic, type Express } from 'express';
-import bodyParser from 'body-parser';
 import compression from 'compression';
 import { OpenapiViewerRouter, OpenapiRouterConfig } from '@map-colonies/openapi-express-viewer';
 import { getErrorHandlerMiddleware } from '@map-colonies/error-express-handler';
@@ -82,7 +81,7 @@ export class ServerBuilder {
       this.serverInstance.use(compression(this.config.get<compression.CompressionFilter>('server.response.compression.options')));
     }
 
-    this.serverInstance.use(bodyParser.json(this.config.get<bodyParser.Options>('server.request.payload')));
+    this.serverInstance.use(express.json(this.config.get<Parameters<typeof express.json>[0]>('server.request.payload')));
 
     const ignorePathRegex = new RegExp(`^${this.config.get<string>('openapiConfig.basePath')}/.*`, 'i');
     this.serverInstance.use(
@@ -99,7 +98,8 @@ export class ServerBuilder {
       // we use the static middleware twice. the second one is to catch subpath requests and serve the index.html
       // api is not affected by this middleware as the OpenApiMiddleware is registered before and sets 404 for all api misses
       this.serverInstance.use(expressStatic(staticPath));
-      this.serverInstance.use('*', expressStatic(staticPath));
+      // express 5 does not accept a bare '*' path, wildcards must be named. see https://expressjs.com/en/guide/migrating-5.html#path-syntax
+      this.serverInstance.use('/{*splat}', expressStatic(staticPath));
     }
 
     this.serverInstance.use(getErrorHandlerMiddleware());

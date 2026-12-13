@@ -611,7 +611,7 @@ export class ConfigManager {
             hash: c.hash!,
           })
         ),
-    } as ConfigReferenceType;
+    };
   }
 
   /**

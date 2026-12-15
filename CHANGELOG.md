@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.3.0](https://github.com/MapColonies/config-server/compare/v2.2.2...v2.3.0) (2026-12-15)
+
+
+### Features
+
+* **global:** upgrade to express 5 and replace openapi-helpers ([#184](https://github.com/MapColonies/config-server/issues/184)) ([940e84e](https://github.com/MapColonies/config-server/commit/940e84eb1ce4c8286f7393c66b641ed9562e99da))
+
+
+### Bug Fixes
+
+* survive database connections dropped by the server ([#182](https://github.com/MapColonies/config-server/issues/182)) ([a3a6a57](https://github.com/MapColonies/config-server/commit/a3a6a579eb1b571d3627d09ad4a3d5de5e24f06f))
+
+
+### Dependency Updates
+
+* upgrade schemas to 1.29.0 ([#185](https://github.com/MapColonies/config-server/issues/185)) ([daf755e](https://github.com/MapColonies/config-server/commit/daf755e0479950c5327fb5d9e943a4a623969d66))
+
 ## [2.2.2](https://github.com/MapColonies/config-server/compare/v2.2.1...v2.2.2) (2026-08-06)
 
 

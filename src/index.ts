@@ -2,11 +2,12 @@
 import 'reflect-metadata';
 import { performance } from 'node:perf_hooks';
 import { createServer } from 'node:http';
-import { createTerminus, type HealthCheck } from '@godaddy/terminus';
+import { createTerminus } from '@godaddy/terminus';
 import type { Logger } from '@map-colonies/js-logger';
 import { container } from 'tsyringe';
 import config from 'config';
 import { DEFAULT_SERVER_PORT, MILLISECONDS_IN_SECOND, SERVICES } from '@common/constants';
+import { getTerminusOptions } from './terminusOptions';
 
 import { getApp } from './app';
 
@@ -16,9 +17,8 @@ const TIME_PRECISION = 2;
 void getApp()
   .then(([app]) => {
     const logger = container.resolve<Logger>(SERVICES.LOGGER);
-    const healthCheck = container.resolve<HealthCheck>(SERVICES.HEALTHCHECK);
 
-    const server = createTerminus(createServer(app), { healthChecks: { '/liveness': healthCheck, onSignal: container.resolve('onSignal') } });
+    const server = createTerminus(createServer(app), getTerminusOptions(container));
 
     const isStaticAssetsEnabled = config.get<boolean>('server.staticAssets.enabled');
     const apiPrefix = config.get<string>('server.apiPrefix');

@@ -434,13 +434,13 @@ describe('ConfigManager', () => {
         await Promise.resolve();
         const dir = new Dirent();
         dir.name = 'avi.configs.json';
-        dir.parentPath = '/path/to/configs';
+        dir.parentPath = '/schemas/build/schemas/test';
 
         yield dir;
       });
 
       readFileSyncSpy.mockReturnValueOnce(
-        '[{"name": "avi", "value": {"avi":"avi"}},{"name": "ref", "value": {"$ref":{"configName": "avi", "version": "latest"}}}]'
+        '[{"name": "avi", "value": {"avi":"avi"}},{"name": "ref", "value": {"$ref":{"configName": "avi", "version": "latest", "schemaId": "https://mapcolonies.com/test/avi"}}}]'
       );
       configRepository.getConfig = vi.fn().mockResolvedValue(undefined);
       await configManager.insertDefaultConfigs();
@@ -449,6 +449,28 @@ describe('ConfigManager', () => {
       expect(configManager.createConfig).toHaveBeenNthCalledWith(1, expect.objectContaining({ configName: 'avi' }));
       // eslint-disable-next-line @typescript-eslint/unbound-method
       expect(configManager.createConfig).toHaveBeenNthCalledWith(2, expect.objectContaining({ configName: 'ref' }));
+    });
+
+    it('should insert configs that share a name under different schemas', async () => {
+      treeGeneratorSpy.mockImplementation(async function* () {
+        await Promise.resolve();
+        for (const name of ['v1.configs.json', 'v2.configs.json']) {
+          const dir = new Dirent();
+          dir.name = name;
+          dir.parentPath = '/schemas/build/schemas/test';
+
+          yield dir;
+        }
+      });
+
+      readFileSyncSpy.mockReturnValueOnce('[{"name": "avi", "value": {"avi":"v1"}}]').mockReturnValueOnce('[{"name": "avi", "value": {"avi":"v2"}}]');
+      configRepository.getConfig = vi.fn().mockResolvedValue(undefined);
+      await configManager.insertDefaultConfigs();
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(configManager.createConfig).toHaveBeenCalledWith(expect.objectContaining({ schemaId: 'https://mapcolonies.com/test/v1' }));
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(configManager.createConfig).toHaveBeenCalledWith(expect.objectContaining({ schemaId: 'https://mapcolonies.com/test/v2' }));
     });
 
     it('should throw an error if a referenced config does not exist', async () => {

@@ -38,6 +38,11 @@ type DefaultConfigToInsert = Parameters<ConfigManager['createConfig']>[0] & {
 // Constants for configuration metadata
 const MAX_RECURSION_DEPTH = 2;
 
+// Default config names repeat across schema versions, so a name alone does not identify one
+function getDefaultConfigKey(configName: string, schemaId: string): string {
+  return `${configName} ${schemaId}`;
+}
+
 @injectable()
 export class ConfigManager {
   public constructor(
@@ -325,7 +330,7 @@ export class ConfigManager {
       const configs = JSON.parse(fs.readFileSync(path.join(file.parentPath, file.name), 'utf-8')) as { name: string; value: unknown }[];
       const schemaId = 'https://mapcolonies.com' + file.parentPath.split('schemas/build/schemas')[1] + '/' + file.name.replace('.configs.json', '');
       for (const config of configs) {
-        configsToInsert.set(config.name, {
+        configsToInsert.set(getDefaultConfigKey(config.name, schemaId), {
           configName: config.name,
           schemaId,
           version: 1,
@@ -336,8 +341,8 @@ export class ConfigManager {
       }
     }
 
-    for (const [name] of configsToInsert) {
-      await this.insertDefaultConfig(name, configsToInsert);
+    for (const key of configsToInsert.keys()) {
+      await this.insertDefaultConfig(key, configsToInsert);
     }
   }
 
@@ -498,11 +503,11 @@ export class ConfigManager {
     return updatedConfig;
   }
 
-  private async insertDefaultConfig(name: string, configs: Map<string, DefaultConfigToInsert>): Promise<void> {
-    const config = configs.get(name);
+  private async insertDefaultConfig(key: string, configs: Map<string, DefaultConfigToInsert>): Promise<void> {
+    const config = configs.get(key);
 
     if (!config) {
-      throw new Error(`could not find config ${name}`);
+      throw new Error(`could not find config ${key}`);
     }
 
     if (config.visited) {
@@ -518,12 +523,12 @@ export class ConfigManager {
 
     if (config.refs.length > 0) {
       for (const ref of config.refs) {
-        await this.insertDefaultConfig(ref.configName, configs);
+        await this.insertDefaultConfig(getDefaultConfigKey(ref.configName, ref.schemaId), configs);
       }
     }
 
     await this.createConfig(config);
-    this.logger.info(`Inserted default config ${name}`);
+    this.logger.info(`Inserted default config ${config.configName} (${config.schemaId})`);
   }
 
   /**

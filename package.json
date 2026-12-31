@@ -74,7 +74,7 @@
     "@map-colonies/openapi-generators": "^0.2.0",
     "@map-colonies/openapi-supertest": "^1.0.0",
     "@map-colonies/prettier-config": "^1.0.0",
-    "@map-colonies/tsconfig": "^2.0.0",
+    "@map-colonies/tsconfig": "^3.0.0",
     "@redocly/cli": "^1.33.1",
     "@types/compression": "^1.7.5",
     "@types/config": "^3.3.5",
@@ -105,10 +105,15 @@
     "supertest": "^7.0.0",
     "ts-node": "^10.9.2",
     "tsc-alias": "^1.8.11",
-    "typescript": "^5.9.3",
+    "typescript": "^6.0.3",
     "vitest": "^4.0.17"
   },
   "engines": {
     "node": ">=24"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }
